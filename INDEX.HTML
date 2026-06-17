@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UP PGT 2026 - Candidate Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        .header {
+            color: #003366;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .details {
+            text-align: left;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .details p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        .btn {
+            background-color: #003366;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn:hover {
+            background-color: #002244;
+        }
+        .status {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">UP PGT 2026 VERIFICATION</div>
+    
+    <div class="details">
+        <p><strong>Candidate Name:</strong> SURAJ KUMAR</p>
+        <p><strong>Date of Birth:</strong> 01/01/2007</p>
+        <p><strong>Aadhaar Number:</strong> ********3256</p>
+    </div>
+
+    <button class="btn" onclick="startBiometricVerification()">Verify Fingerprint</button>
+    <div id="statusMessage" class="status"></div>
+</div>
+
+<script>
+    async function startBiometricVerification() {
+        const statusDiv = document.getElementById('statusMessage');
+        statusDiv.style.color = 'black';
+        statusDiv.innerText = "Initializing scanner...";
+
+        // Check if the browser supports biometric prompts (WebAuthn)
+        if (!window.PublicKeyCredential) {
+            statusDiv.style.color = 'red';
+            statusDiv.innerText = "Biometric verification not supported on this device.";
+            return;
+        }
+
+        try {
+            // Note: In production, these challenge values must come from a secure server
+            const publicKeyCredentialCreationOptions = {
+                challenge: Uint8Array.from("random_challenge_string", c => c.charCodeAt(0)),
+                rp: { name: "UP PGT Exam Portal" },
+                user: {
+                    id: Uint8Array.from("SURAJ3256", c => c.charCodeAt(0)),
+                    name: "suraj.kumar@example.com",
+                    displayName: "Suraj Kumar"
+                },
+                pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+                authenticatorSelection: { authenticatorAttachment: "platform" }, // Triggers device fingerprint/face lock
+                timeout: 60000
+            };
+
+            statusDiv.innerText = "Please scan your fingerprint...";
+            const credential = await navigator.credentials.create({
+                publicKey: publicKeyCredentialCreationOptions
+            });
+
+            if (credential) {
+                statusDiv.style.color = 'green';
+                statusDiv.innerText = "✅ Verification Successful!";
+            }
+        } catch (err) {
+            statusDiv.style.color = 'red';
+            statusDiv.innerText = "❌ Verification Failed or Cancelled.";
+            console.error(err);
+        }
+    }
+</script>
+
+</body>
+</html>
